@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desafio TCE-GO · Profa. Sandra Ricci</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: animado, de jogo, sem perder a seriedade do concurso
+   IDEA: um programa de perguntas na TV, à noite; o girassol da professora abre uma pétala a cada acerto
+   PICTURE: o girassol que cresce e as alternativas em blocos coloridos grandes
+   COLOUR and TYPE: azul-noite #0E1B33, girassol #FFC233, blocos em girassol, menta, coral e azul; Space Grotesk + Inter
+   LAYOUT: uma coluna de até 680px, pensada para o celular */
+:root{color-scheme:dark;--bg:#0E1B33;--bg2:#16264A;--line:#2A3D66;--ink:#F3F5FA;--mute:#AFBAD3;--sun:#FFC233;--sun2:#FFE08A;--paper:#FFF9F4;--tinta:#1C2540;--ok:#3DD6A3;--bad:#FF8A73;--blue:#6E9BFF}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0%,#1A2E5C 0%,var(--bg) 60%);background-color:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,7vw,48px)}h2{font-size:clamp(24px,5vw,32px)}h3{font-size:18px}
+.wrap{max-width:680px;margin:0 auto;padding:clamp(20px,4vw,40px) max(5vw,16px) 56px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.top .mini{width:44px;height:44px;flex:none}
+.top b{display:block;font-size:15px}.top span{color:var(--mute);font-size:13px}
+.top .snd{margin-left:auto;flex:none;min-height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--mute);font:600 13px Inter,sans-serif;cursor:pointer}
+.sun{color:var(--sun)}
+.lead{color:var(--mute);font-size:17px;margin:14px 0 22px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 26px}
+.facts div{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.facts strong{display:block;font:700 24px "Space Grotesk",sans-serif;color:var(--sun)}
+.facts small{color:var(--mute);font-size:13px}
+form,.card{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,4vw,26px)}
+label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+input[type=text],input[type=tel],input[type=email]{width:100%;font:16px Inter,sans-serif;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#0B1529;color:var(--ink);margin-bottom:16px;min-height:48px}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;color:var(--mute);font-size:14px;margin:4px 0 18px}
+.check input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--sun)}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin:-6px 0 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border-radius:14px;border:0;font:700 17px Inter,sans-serif;cursor:pointer;text-decoration:none;background:var(--sun);color:#14203A}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.wide{width:100%}
+.note{color:var(--mute);font-size:13px;margin-top:14px}
+/* placar */
+.hud{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;margin-bottom:10px}
+.hud .qn{font:700 20px "Space Grotesk",sans-serif}
+.pill{background:var(--bg2);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font:700 15px "Space Grotesk",sans-serif;white-space:nowrap}
+.pill.combo{color:#14203A;background:var(--sun);border-color:var(--sun)}
+.timer{height:12px;background:#0B1529;border-radius:99px;overflow:hidden;margin:0 0 6px}
+.timer i{display:block;height:100%;width:100%;background:var(--ok);transform-origin:left;transition:background .3s}
+.tleft{color:var(--mute);font-size:13px;text-align:right;margin-bottom:12px}
+.paper{background:var(--paper);color:var(--tinta);border-radius:18px;padding:clamp(18px,4vw,24px);background-image:linear-gradient(#E9E2EE 1px,transparent 1px),linear-gradient(90deg,#E9E2EE 1px,transparent 1px);background-size:22px 22px}
+.paper p{margin:0;font-size:17px}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:#7A5A00;margin-bottom:8px}
+.paper table{border-collapse:collapse;margin:14px 0 0;background:#fff;font-size:15px;width:100%}
+.paper td,.paper th{border:1px solid #CFC6D8;padding:6px 8px;text-align:center}
+.tiles{display:grid;gap:10px;margin-top:14px}
+.tile{display:flex;gap:12px;align-items:center;width:100%;min-height:58px;text-align:left;padding:10px 14px;border-radius:16px;border:0;color:#14203A;font:600 17px Inter,sans-serif;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.28);transition:transform .12s}
+.tile:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.28)}
+.tile b{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.55);font-family:"Space Grotesk",sans-serif}
+.t0{background:#FFC233}.t1{background:#3DD6A3}.t2{background:#FF9C86}.t3{background:#8FB2FF}.t4{background:#F3E9D2}
+.tiles.done .tile{opacity:.35;cursor:default;box-shadow:none}
+.tiles.done .tile.right{opacity:1;outline:4px solid #fff;background:#3DD6A3}
+.tiles.done .tile.wrong{opacity:1;background:#FF8A73}
+.tile .mk{margin-left:auto;font:700 20px "Space Grotesk",sans-serif}
+.fb{margin-top:14px;border-radius:18px;padding:18px;background:var(--bg2);border:1px solid var(--line)}
+.fb h3{font-size:22px}
+.fb.ok h3{color:var(--ok)}.fb.bad h3{color:var(--bad)}
+.fb ul{margin:10px 0 14px;padding-left:18px;color:var(--mute)}
+.gain{font:700 15px "Space Grotesk",sans-serif;color:var(--sun);margin-top:4px}
+/* girassol */
+.flower{display:block;margin:0 auto}
+.flower .pt{fill:#24365E;transition:fill .4s}
+.flower .pt.on{fill:#FFC233}
+.flower .pt.pop{animation:pop .5s;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.prog{display:flex;justify-content:center;margin:0 0 14px}
+/* final */
+.score{display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:center;text-align:center;margin:10px 0}
+.score strong{display:block;font:700 clamp(56px,14vw,84px)/1 "Space Grotesk",sans-serif;color:var(--sun)}
+.score span{color:var(--mute);font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 22px}
+.stats div{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stats b{display:block;font:700 26px "Space Grotesk",sans-serif}
+.stats small{color:var(--mute);font-size:13px}
+.inv{display:grid;gap:14px;margin-top:14px}
+.row .top2{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.row .nm{font-weight:600}
+.row .lv{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.lv.alta{background:rgba(255,138,115,.16);color:var(--bad)}.lv.media{background:rgba(255,194,51,.16);color:var(--sun)}.lv.ok{background:rgba(61,214,163,.16);color:var(--ok)}
+.row .meter{display:flex;align-items:center;gap:10px;margin-top:6px}
+.row .meter span{flex:1;height:12px;border-radius:99px;background:#0B1529;overflow:hidden}
+.row .meter i{display:block;height:100%}
+.row .meter em{font-style:normal;font:700 15px "Space Grotesk",sans-serif;width:48px;text-align:right}
+.cta{background:var(--sun);color:#14203A;border-radius:18px;padding:clamp(18px,4vw,26px);margin:26px 0}
+.cta p{margin:10px 0 16px}
+.cta .btn{background:#14203A;color:var(--sun)}
+.foot{color:var(--mute);font-size:13px;margin-top:32px;border-top:1px solid var(--line);padding-top:16px}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+[hidden]{display:none!important}
+@media(max-width:600px){.facts strong{font-size:20px}.hud .qn{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.flower .pt.pop{animation:none}.confetti{display:none}.tile{transition:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <svg class="mini" viewBox="0 0 100 100" aria-hidden="true"><g id="pt"><ellipse cx="50" cy="20" rx="9" ry="19" fill="#FFC233"/></g><use href="#pt" transform="rotate(30 50 50)"/><use href="#pt" transform="rotate(60 50 50)"/><use href="#pt" transform="rotate(90 50 50)"/><use href="#pt" transform="rotate(120 50 50)"/><use href="#pt" transform="rotate(150 50 50)"/><use href="#pt" transform="rotate(180 50 50)"/><use href="#pt" transform="rotate(210 50 50)"/><use href="#pt" transform="rotate(240 50 50)"/><use href="#pt" transform="rotate(270 50 50)"/><use href="#pt" transform="rotate(300 50 50)"/><use href="#pt" transform="rotate(330 50 50)"/><circle cx="50" cy="50" r="17" fill="#6B4A2B"/><circle cx="50" cy="50" r="12" fill="#4A3220"/></svg>
+    <div><b>Profa. Ma. Sandra Ricci</b><span>Matemática para concursos · @profsandraricci</span></div>
+    <button class="snd" id="snd" type="button" aria-pressed="true" aria-label="Ligar ou desligar o som">Som</button>
+  </header>
+
+  <!-- 1. Capa e cadastro -->
+  <section id="v-start">
+    <h1>Desafio <span class="sun">TCE-GO</span></h1>
+    <p class="lead">18 questões de matemática em forma de jogo. Você vê na hora se acertou, ganha pontos pela rapidez e, a cada acerto, o girassol abre uma pétala. No fim, descobre onde vale investir o seu estudo.</p>
+    <div class="facts">
+      <div><strong>18</strong><small>questões no estilo FCC</small></div>
+      <div><strong>90 s</strong><small>por questão</small></div>
+      <div><strong id="days">—</strong><small>dias para a prova</small></div>
+    </div>
+    <form id="f" novalidate>
+      <h3 style="margin-bottom:16px">Antes de jogar</h3>
+      <label for="nome">Seu nome</label>
+      <input id="nome" type="text" autocomplete="name" required>
+      <label for="zap">WhatsApp com DDD</label>
+      <input id="zap" type="tel" inputmode="tel" autocomplete="tel" placeholder="(62) 9 0000-0000" required>
+      <label for="mail">E-mail</label>
+      <input id="mail" type="email" autocomplete="email" required>
+      <label class="check"><input id="ok" type="checkbox"> <span>Autorizo a Profa. Sandra Ricci a falar comigo por WhatsApp e e-mail sobre este desafio e os cursos dela. Meus dados não são passados a ninguém, e posso pedir para sair a qualquer momento.</span></label>
+      <p class="err" id="ferr" role="alert"></p>
+      <button class="btn wide" type="submit">Começar o desafio</button>
+      <p class="note">Sem calculadora: tenha papel e caneta por perto. Quanto mais rápido você acerta, mais pontos ganha. Acertos seguidos viram combo.</p>
+    </form>
+  </section>
+
+  <!-- 2. Jogo -->
+  <section id="v-game" hidden>
+    <div class="hud">
+      <span class="qn" id="qn">Questão 1 de 18</span>
+      <span class="pill combo" id="combo" hidden>Combo x2</span>
+      <span class="pill" id="pts">0 pts</span>
+    </div>
+    <div class="timer"><i id="tbar"></i></div>
+    <div class="tleft" id="tleft">90 s</div>
+    <div class="prog"><svg class="flower" id="fmini" width="96" height="96" viewBox="0 0 200 200" aria-label="Girassol: pétalas abertas a cada acerto"></svg></div>
+    <div class="paper">
+      <span class="tag" id="qtag"></span>
+      <div id="qtext"></div>
+    </div>
+    <div class="tiles" id="tiles" role="group" aria-label="Alternativas"></div>
+    <div class="fb" id="fb" hidden aria-live="polite">
+      <h3 id="fbt"></h3>
+      <p class="gain" id="fbg"></p>
+      <ul id="fbr"></ul>
+      <button class="btn wide" id="next" type="button">Próxima questão</button>
+    </div>
+  </section>
+
+  <!-- 3. Final -->
+  <section id="v-end" hidden>
+    <h2 id="etitle" style="text-align:center">Fim do desafio!</h2>
+    <svg class="flower" id="fbig" width="200" height="200" viewBox="0 0 200 200" aria-hidden="true" style="margin-top:14px"></svg>
+    <div class="score"><div><strong id="epts">0</strong><span>pontos</span></div></div>
+    <div class="stats">
+      <div><b id="eac">0/18</b><small>acertos</small></div>
+      <div><b id="estreak">0</b><small>maior sequência</small></div>
+      <div><b id="etime">0 s</b><small>tempo médio</small></div>
+    </div>
+    <div class="card">
+      <h3>Onde investir o seu estudo</h3>
+      <p class="note" style="margin-top:6px">Pelo seu resultado, divida o seu tempo de estudo até a prova assim:</p>
+      <div class="inv" id="inv"></div>
+    </div>
+    <div class="cta">
+      <h2>Quer ajuda nesses assuntos?</h2>
+      <p>A professora tira as suas dúvidas direto com você. Mande o seu resultado e ela responde no WhatsApp, com as novidades do intensivo para o TCE-GO.</p>
+      <a class="btn wide" id="wa" href="#" target="_blank" rel="noopener">Mandar meu resultado no WhatsApp</a>
+      <p class="note" style="color:#3A3320" id="wanum"></p>
+    </div>
+    <button class="btn ghost wide" id="again" type="button">Jogar de novo</button>
+  </section>
+
+  <p class="note" id="trocarbox" hidden style="text-align:center"><button type="button" id="trocar" style="background:none;border:0;color:var(--mute);text-decoration:underline;font:14px Inter,sans-serif;cursor:pointer;min-height:44px">Não é você? Começar com outro nome</button></p>
+  <p class="foot">Questões inéditas no estilo da Fundação Carlos Chagas (FCC), criadas pela Profa. Sandra Ricci para treino. Não são questões oficiais da banca. Prova do TCE-GO prevista para 17/01/2027, em Goiânia; confira sempre o site da FCC.</p>
+</main>
+<div class="confetti" id="conf" aria-hidden="true"></div>
+
+<script>
+{
+const CONFIG = {
+  whatsapp: "556299678585",
+  prova: new Date(2027, 0, 17),
+  segundos: 90,
+  chave: "desafio-tce-go-v1",
+  endpoint: "https://script.google.com/macros/s/AKfycbwYbVkihoCpri0l1qvxqzLUp4BfFY9Y_1wH6mCBOCr4ydFJBq8VmfUJOYv7W0qyxME3LA/exec"
+};
+
+const MODS = ["Geometria e unidades","Probabilidade","Estatística básica","Matemática financeira","Álgebra e equações","Proporção e regra de três","Porcentagem (fatores)","Conjuntos e diagramas","MDC e MMC"];
+
+const Q = [
+ {m:6,t:"Em uma auditoria de compras públicas, verificou-se que um equipamento de informática custava R$ 2.500,00 e sofreu um aumento de 12% em seu preço. O novo valor desse equipamento passou a ser de:",o:["R$ 2.620,00","R$ 2.750,00","R$ 2.800,00","R$ 2.850,00","R$ 3.000,00"],c:2,r:["10% de 2.500 = 250; 2% de 2.500 = 50; então 12% = 300.","Novo valor: 2.500 + 300 = R$ 2.800,00. Pelo fator: 2.500 × 1,12 = R$ 2.800,00."]},
+ {m:5,t:"Uma equipe de 4 técnicos de controle externo digitaliza um lote de 360 processos em 6 dias úteis. Mantendo o mesmo ritmo de trabalho, 6 técnicos digitalizarão esse mesmo lote de 360 processos em:",o:["3 dias úteis","4 dias úteis","5 dias úteis","8 dias úteis","9 dias úteis"],c:1,r:["O lote é o mesmo: mais técnicos, menos dias (inversamente proporcionais).","4 × 6 = 6 × d → 24 = 6d → d = 4 dias úteis."]},
+ {m:7,t:"Em um departamento com 50 servidores, 32 utilizam planilhas eletrônicas em sua rotina, 26 utilizam sistemas de banco de dados e 8 não utilizam nenhuma dessas duas ferramentas. O número de servidores desse departamento que utilizam ambas as ferramentas é:",o:["8","12","14","16","18"],c:3,r:["Usam pelo menos uma: 50 − 8 = 42.","Usam as duas: (32 + 26) − 42 = 16."]},
+ {m:8,t:"No sistema de monitoramento de um Tribunal, dois relatórios automáticos são gerados periodicamente: o relatório financeiro a cada 15 minutos e o relatório orçamentário a cada 20 minutos. Se ambos foram gerados simultaneamente às 10h00, o próximo horário em que voltarão a ser gerados juntos será às:",o:["10h35","10h45","11h00","11h15","11h30"],c:2,r:["Encontro de novo no futuro: MMC(15, 20) = 60 minutos.","10h00 + 1 hora = 11h00."]},
+ {m:4,t:"A soma das idades de dois analistas de um Tribunal é igual a 68 anos. Sabendo que o mais velho tem 8 anos a mais que o mais novo, a idade do analista mais velho é:",o:["30 anos","34 anos","36 anos","38 anos","40 anos"],c:3,r:["x + (x + 8) = 68 → 2x = 60 → x = 30 (o mais novo).","O mais velho: 30 + 8 = 38 anos."]},
+ {m:3,t:"Um capital de R$ 5.000,00 foi aplicado durante 2 meses, a juros compostos, à taxa de 10% ao mês. O montante gerado ao final dessa aplicação foi igual a:",o:["R$ 5.500,00","R$ 6.000,00","R$ 6.050,00","R$ 6.100,00","R$ 6.500,00"],c:2,r:["Fator de +10% ao mês, por 2 meses: 1,10 × 1,10 = 1,21.","M = 5.000 × 1,21 = R$ 6.050,00."]},
+ {m:2,t:"Durante uma semana de trabalho (5 dias úteis), um auditor analisou as seguintes quantidades diárias de processos: 14, 10, 18, 12 e 16. A média aritmética e a mediana da quantidade diária de processos analisados nessa semana são, respectivamente:",o:["14 e 14","14 e 18","15 e 14","15 e 16","14 e 12"],c:0,r:["Média: (14 + 10 + 18 + 12 + 16) ÷ 5 = 70 ÷ 5 = 14.","Mediana: ordene primeiro (10, 12, 14, 16, 18); o termo do meio é 14."]},
+ {m:1,t:"Em uma pasta física há 15 processos de aposentadoria, dos quais 3 possuem pendência documental e 12 estão prontos para homologação. Retirando-se ao acaso 1 processo dessa pasta, a probabilidade de ele possuir pendência documental é de:",o:["10%","15%","20%","25%","30%"],c:2,r:["Casos favoráveis ÷ total = 3 ÷ 15 = 1/5 = 20%."]},
+ {m:0,t:"Um arquivo documental ocupa uma sala retangular de 8 metros de comprimento por 500 centímetros de largura. A área total do piso dessa sala, em metros quadrados (m²), corresponde a:",o:["40 m²","400 m²","4.000 m²","13 m²","26 m²"],c:0,r:["Converta antes: 500 cm = 5 m.","Área: 8 × 5 = 40 m²."]},
+ {m:6,t:"De um total de 400 itens licitados em um pregão eletrônico, 35% correspondem a material de expediente. A quantidade de itens desse pregão que NÃO correspondem a material de expediente é igual a:",o:["140","220","240","260","365"],c:3,r:["Se 35% são, 100% − 35% = 65% não são.","65% de 400 = 0,65 × 400 = 260 itens."]},
+ {m:5,t:"Uma verba de R$ 15.000,00 foi dividida entre dois projetos em partes diretamente proporcionais a 2 e 3. O projeto que recebeu a maior parte ficou com:",o:["R$ 3.000,00","R$ 6.000,00","R$ 7.500,00","R$ 9.000,00","R$ 10.000,00"],c:3,r:["Total de partes: 2 + 3 = 5; cada parte vale 15.000 ÷ 5 = 3.000.","Maior parte: 3 × 3.000 = R$ 9.000,00."]},
+ {m:7,t:"Considere os conjuntos A = {1, 2, 3, 4, 5} e B = {4, 5, 6, 7}. O número de elementos do conjunto diferença (A − B) é igual a:",o:["1","2","3","4","5"],c:2,r:["A − B são os elementos de A que não estão em B: {1, 2, 3}.","São 3 elementos."]},
+ {m:8,t:"Deseja-se dividir dois rolos de fita de arquivamento, um com 36 metros e outro com 48 metros, em pedaços de mesmo comprimento, sendo esse comprimento o maior possível e sem haver sobras. O comprimento de cada pedaço deverá ser igual a:",o:["6 metros","8 metros","9 metros","12 metros","18 metros"],c:3,r:["Maior pedaço igual, sem sobra: MDC(36, 48).","36 = 12 × 3 e 48 = 12 × 4, então MDC = 12 metros."]},
+ {m:4,t:"Para adquirir 2 cadernos de protocolo e 1 carimbo, um setor gastou R$ 55,00. Sabendo que o preço de 1 caderno de protocolo é R$ 20,00, o preço de 3 carimbos iguais a esse será de:",o:["R$ 15,00","R$ 30,00","R$ 35,00","R$ 45,00","R$ 60,00"],c:3,r:["2 × 20 + C = 55 → C = R$ 15,00 (um carimbo).","Três carimbos: 3 × 15 = R$ 45,00."]},
+ {m:3,t:"Um empréstimo de R$ 24.000,00 foi contratado pelo Sistema de Amortização Constante (SAC) para pagamento em 12 prestações mensais, com taxa de juros de 2% ao mês sobre o saldo devedor. O valor da primeira prestação desse empréstimo será de:",o:["R$ 2.000,00","R$ 2.240,00","R$ 2.480,00","R$ 2.520,00","R$ 2.960,00"],c:2,r:["Amortização constante: 24.000 ÷ 12 = R$ 2.000,00.","Juros do 1º mês: 2% de 24.000 = R$ 480,00. Prestação: 2.000 + 480 = R$ 2.480,00."]},
+ {m:2,t:"A tabela abaixo apresenta a distribuição das notas (de 0 a 10) obtidas por 10 candidatos em uma prova prática. A moda das notas obtidas por esse grupo de candidatos é igual a:",tab:[["Nota obtida","6,0","7,0","8,0","10,0"],["Candidatos","2","3","4","1"]],o:["6,0","7,0","7,5","8,0","8,5"],c:3,r:["Moda é o valor que mais aparece: a nota 8,0, com 4 candidatos."]},
+ {m:1,t:"Ao lançar um dado comum, honesto e de seis faces numeradas de 1 a 6, a probabilidade de se obter na face superior um número primo é igual a:",o:["1/6","1/3","1/2","2/3","5/6"],c:2,r:["Primos no dado: 2, 3 e 5 (o 1 não é primo!).","3 ÷ 6 = 1/2."]},
+ {m:0,t:"Um reservatório cúbico de água tem aresta interna medindo 1 metro. A capacidade máxima total desse reservatório, expressa em litros, é igual a:",o:["10 litros","100 litros","500 litros","1.000 litros","10.000 litros"],c:3,r:["Volume: 1³ = 1 m³.","1 m³ = 1.000 litros."]}
+];
+const L = ["A","B","C","D","E"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const novo = () => ({aluno:null, i:0, resp:Array(Q.length).fill(null), tempo:Array(Q.length).fill(null), pts:0, streak:0, maxStreak:0, fase:"start", id:null, cadOk:false, enviado:false, som:true});
+
+let S = novo();
+try { const g = JSON.parse(localStorage.getItem(CONFIG.chave)); if (g && Array.isArray(g.resp) && g.resp.length === Q.length) S = Object.assign(novo(), g); } catch(e) {}
+const save = () => { try { localStorage.setItem(CONFIG.chave, JSON.stringify(S)); } catch(e) {} };
+
+const hoje = new Date(); hoje.setHours(0,0,0,0);
+$("days").textContent = Math.max(0, Math.round((CONFIG.prova - hoje) / 864e5));
+
+// som
+let ac = null;
+function tom(notas){
+  if (!S.som) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    let t = ac.currentTime;
+    for (const [f, d] of notas) {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = "triangle"; o.frequency.value = f;
+      g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d); t += d * .8;
+    }
+  } catch(e) {}
+}
+function pintaSom(){ $("snd").textContent = S.som ? "Som" : "Mudo"; $("snd").setAttribute("aria-pressed", S.som); }
+$("snd").addEventListener("click", () => { S.som = !S.som; save(); pintaSom(); });
+pintaSom();
+
+// girassol: 18 pétalas, uma por questão
+function flor(svg, acesas, nova){
+  let h = "";
+  for (let k = 0; k < Q.length; k++) {
+    const on = acesas.includes(k);
+    h += '<g transform="rotate(' + (k * 20) + ' 100 100)"><ellipse class="pt' + (on ? " on" : "") + (k === nova ? " pop" : "") + '" cx="100" cy="42" rx="13" ry="36"/></g>';
+  }
+  h += '<circle cx="100" cy="100" r="38" fill="#6B4A2B"/><circle cx="100" cy="100" r="27" fill="#4A3220"/>';
+  svg.innerHTML = h;
+}
+const acertos = () => Q.map((q,k) => S.resp[k] === q.c ? k : -1).filter(k => k >= 0);
+
+// envio para a planilha: pelo Google Apps Script (google.script.run) ou, fora dele, por POST no mesmo endereço
+const gs = () => (window.google && google.script && google.script.run) ? google.script.run : null;
+const novoId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
+function postar(dados){
+  return fetch(CONFIG.endpoint, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(dados)});
+}
+function enviarCadastro(tentativa){
+  if (!S.aluno || S.cadOk) return;
+  if (!S.id) { S.id = novoId(); save(); }
+  const dados = Object.assign({acao:"cadastro", codigo:S.id, versao:"jogo"}, S.aluno);
+  const ok = () => { S.cadOk = true; save(); if (S.fase === "end") enviarResultado(); };
+  const falhou = () => { if (!tentativa) setTimeout(() => enviarCadastro(1), 3000); };
+  const run = gs();
+  if (run) run.withSuccessHandler(ok).withFailureHandler(falhou).salvarCadastro(dados);
+  else postar(dados).then(ok, falhou);
+}
+function enviarResultado(tentativa){
+  if (!S.aluno || S.enviado) return;
+  if (!S.id) { S.id = novoId(); save(); }
+  const n = acertos().length, rev = porModulo().filter(x => x.a < 2).map(x => x.nm).join(", ");
+  const ok = () => { S.enviado = true; save(); };
+  const falhou = () => { if (!tentativa) setTimeout(() => enviarResultado(1), 3000); };
+  const run = gs();
+  if (run) { if (!S.cadOk) { enviarCadastro(); return; } run.withSuccessHandler(ok).withFailureHandler(falhou).salvarResultado(S.id, n, rev, S.pts); }
+  else postar(Object.assign({acao:"resultado", codigo:S.id, versao:"jogo", acertos:n, revisar:rev, pontos:S.pts}, S.aluno)).then(ok, falhou);
+}
+
+function show(v){ for (const id of ["v-start","v-game","v-end"]) $(id).hidden = id !== v; $("trocarbox").hidden = v === "v-start"; window.scrollTo(0,0); }
+$("trocar").addEventListener("click", () => { clearInterval(tick); const som = S.som; S = novo(); S.som = som; save(); $("f").reset(); show("v-start"); });
+
+// cadastro
+$("f").addEventListener("submit", e => {
+  e.preventDefault();
+  const nome = $("nome").value.trim(), zap = $("zap").value.replace(/\D/g,""), mail = $("mail").value.trim();
+  let msg = "";
+  if (nome.length < 2) msg = "Escreva o seu nome.";
+  else if (zap.length < 10 || zap.length > 13) msg = "Confira o WhatsApp: DDD e número.";
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) msg = "Confira o e-mail.";
+  else if (!$("ok").checked) msg = "Marque a autorização para continuar.";
+  $("ferr").textContent = msg;
+  if (msg) return;
+  const som = S.som;
+  S = novo(); S.som = som;
+  S.aluno = {nome, zap, mail, quando:new Date().toISOString()};
+  S.id = novoId(); S.fase = "game"; save();
+  enviarCadastro();
+  tom([[523,.12],[784,.18]]);
+  startQ(); show("v-game");
+});
+
+// jogo
+let tick = null, t0 = 0, respondida = false;
+function startQ(){
+  const q = Q[S.i];
+  respondida = false;
+  $("qn").textContent = "Questão " + (S.i + 1) + " de " + Q.length;
+  $("pts").textContent = S.pts + " pts";
+  $("combo").hidden = S.streak < 2; $("combo").textContent = "Combo x" + S.streak;
+  $("qtag").textContent = MODS[q.m];
+  let h = "<p>" + esc(q.t) + "</p>";
+  if (q.tab) h += "<table>" + q.tab.map(r => "<tr>" + r.map((c,k) => k ? "<td>"+esc(c)+"</td>" : "<th>"+esc(c)+"</th>").join("") + "</tr>").join("") + "</table>";
+  $("qtext").innerHTML = h;
+  $("tiles").className = "tiles";
+  $("tiles").innerHTML = q.o.map((o,k) => '<button type="button" class="tile t'+k+'" data-k="'+k+'"><b>'+L[k]+'</b><span>'+esc(o)+'</span></button>').join("");
+  $("fb").hidden = true;
+  flor($("fmini"), acertos(), -1);
+  t0 = Date.now();
+  clearInterval(tick); tick = setInterval(relogio, 200); relogio();
+}
+function relogio(){
+  const passou = (Date.now() - t0) / 1000, resta = Math.max(0, CONFIG.segundos - passou), f = resta / CONFIG.segundos;
+  $("tbar").style.transform = "scaleX(" + f + ")";
+  $("tbar").style.background = f > .5 ? "var(--ok)" : f > .2 ? "var(--sun)" : "var(--bad)";
+  $("tleft").textContent = Math.ceil(resta) + " s";
+  if (resta <= 0 && !respondida) responder(null);
+}
+$("tiles").addEventListener("click", e => {
+  const b = e.target.closest(".tile"); if (!b || respondida) return;
+  responder(+b.dataset.k);
+});
+function responder(k){
+  respondida = true; clearInterval(tick);
+  const q = Q[S.i], seg = Math.min(CONFIG.segundos, (Date.now() - t0) / 1000), certo = k === q.c;
+  S.resp[S.i] = k; S.tempo[S.i] = Math.round(seg);
+  let ganho = 0;
+  if (certo) {
+    S.streak++; S.maxStreak = Math.max(S.maxStreak, S.streak);
+    const rapidez = Math.round(100 * (1 - seg / CONFIG.segundos));
+    const combo = Math.min(200, 50 * (S.streak - 1));
+    ganho = 100 + rapidez + combo; S.pts += ganho;
+  } else S.streak = 0;
+  save();
+  $("tiles").className = "tiles done";
+  for (const b of $("tiles").children) {
+    const j = +b.dataset.k;
+    if (j === q.c) { b.classList.add("right"); b.insertAdjacentHTML("beforeend", '<span class="mk">✓</span>'); }
+    else if (j === k) { b.classList.add("wrong"); b.insertAdjacentHTML("beforeend", '<span class="mk">✗</span>'); }
+  }
+  $("fb").className = "fb " + (certo ? "ok" : "bad");
+  $("fbt").textContent = certo ? (S.streak >= 3 ? "Certo! Sequência de " + S.streak + "!" : "Certo!") : (k === null ? "O tempo acabou" : "Não foi dessa vez");
+  $("fbg").textContent = certo ? "+" + ganho + " pontos" + (S.streak >= 2 ? " (com combo)" : "") : "A certa é a " + L[q.c] + ") " + q.o[q.c];
+  $("fbr").innerHTML = q.r.map(x => "<li>" + esc(x) + "</li>").join("");
+  $("next").textContent = S.i === Q.length - 1 ? "Ver meu resultado" : "Próxima questão";
+  $("fb").hidden = false;
+  $("pts").textContent = S.pts + " pts";
+  $("combo").hidden = S.streak < 2; $("combo").textContent = "Combo x" + S.streak;
+  flor($("fmini"), acertos(), certo ? S.i : -1);
+  if (certo) { tom([[659,.1],[880,.16]]); if (S.streak >= 3) festa(18); } else tom([[220,.25]]);
+  $("fb").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"nearest"});
+}
+$("next").addEventListener("click", () => {
+  if (S.i < Q.length - 1) { S.i++; save(); startQ(); window.scrollTo(0,0); return; }
+  S.fase = "end"; save(); enviarResultado(); fim(); show("v-end");
+});
+
+function festa(n){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = $("conf"), cores = ["#FFC233","#3DD6A3","#FF9C86","#8FB2FF","#FFF9F4"];
+  for (let k = 0; k < n; k++) {
+    const i = document.createElement("i");
+    i.style.left = Math.random() * 100 + "%"; i.style.background = cores[k % cores.length];
+    i.style.animationDelay = (Math.random() * .4) + "s";
+    c.appendChild(i); setTimeout(() => i.remove(), 2200);
+  }
+}
+
+// final
+function porModulo(){
+  return MODS.map((nm,m) => ({nm, a: Q.reduce((s,q,k) => s + (q.m===m && S.resp[k] === q.c ? 1 : 0), 0)}));
+}
+function fim(){
+  const ac = acertos(), n = ac.length;
+  flor($("fbig"), ac, -1);
+  $("epts").textContent = S.pts;
+  $("eac").textContent = n + "/18";
+  $("estreak").textContent = S.maxStreak;
+  const ts = S.tempo.filter(t => t !== null);
+  $("etime").textContent = (ts.length ? Math.round(ts.reduce((a,b) => a + b, 0) / ts.length) : 0) + " s";
+  const nome = S.aluno ? S.aluno.nome.split(" ")[0] : "";
+  $("etitle").textContent = n === 18 ? "Girassol completo, " + nome + "!" : (nome ? nome + ", fim do desafio!" : "Fim do desafio!");
+  // peso do tempo de estudo: errou as 2 = 3 partes; errou 1 = 2 partes; acertou as 2 = 1 parte (só revisão)
+  const mods = porModulo().map(x => Object.assign(x, {w: 3 - x.a}));
+  const soma = mods.reduce((s,x) => s + x.w, 0);
+  mods.forEach(x => x.p = Math.round(100 * x.w / soma));
+  const dif = 100 - mods.reduce((s,x) => s + x.p, 0);
+  if (dif) mods.slice().sort((a,b) => b.w - a.w)[0].p += dif;
+  mods.sort((a,b) => b.w - a.w || a.nm.localeCompare(b.nm));
+  $("inv").innerHTML = mods.map(x => {
+    const lv = x.a === 0 ? ["alta","Prioridade alta"] : x.a === 1 ? ["media","Reforçar"] : ["ok","Só manter"];
+    const cor = x.a === 0 ? "var(--bad)" : x.a === 1 ? "var(--sun)" : "var(--ok)";
+    return '<div class="row"><div class="top2"><span class="nm">'+esc(x.nm)+' · '+x.a+'/2</span><span class="lv '+lv[0]+'">'+lv[1]+'</span></div><div class="meter"><span><i style="width:'+Math.min(100, x.p * 3)+'%;background:'+cor+'"></i></span><em>'+x.p+'%</em></div></div>';
+  }).join("");
+  const rev = mods.filter(x => x.a < 2).map(x => x.nm);
+  const txt = "Olá, Profa. Sandra! Sou " + (S.aluno ? S.aluno.nome : "") + ". Fiz o Desafio TCE-GO: " + S.pts + " pontos e " + n + " acertos de 18." + (rev.length ? " Preciso reforçar: " + rev.join(", ") + "." : "") + " Quero tirar dúvidas e saber do intensivo.";
+  $("wa").href = "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(txt);
+  $("wanum").textContent = "Se o botão não abrir, chame no WhatsApp: +" + CONFIG.whatsapp.replace(/^(\d{2})(\d{2})(\d{4})(\d{4,5})$/, "$1 $2 $3-$4");
+  if (n >= 12) festa(40);
+}
+$("again").addEventListener("click", () => {
+  const aluno = S.aluno, id = S.id, som = S.som;
+  S = novo(); S.aluno = aluno; S.id = id; S.cadOk = true; S.som = som; S.fase = "game"; save();
+  startQ(); show("v-game");
+});
+
+// volta de onde parou
+if (S.aluno && S.fase === "end") { enviarResultado(); fim(); show("v-end"); }
+else if (S.aluno && S.fase === "game") { enviarCadastro(); startQ(); show("v-game"); }
+}
+</script>
+</body>
+</html>
